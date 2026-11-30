@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Brightline.LegacyOrders.Api;
+using Brightline.Data;
 using Brightline.LegacyOrders.Data;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,7 @@ using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.NormalizePostgresConnectionStrings(); // accepts postgres:// URIs; never echoes a bad value
 
 builder.Services.Configure<LegacyOptions>(builder.Configuration.GetSection(LegacyOptions.Section));
 builder.Services.AddSingleton(TimeProvider.System);
