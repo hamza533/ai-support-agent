@@ -4,7 +4,7 @@
 - **Current milestone:** M9 – Final check
 - **Done:** M0 foundation; M1 legacy Orders API + typed client; M2 app DB (EF migrations incl. pgvector/tsvector), Identity (admin/staff, optional Entra ID), Data Protection keys in DB, Postgres job queue + worker + retention purge, health/ready, rate limiting, security headers/CSP, OpenTelemetry; M3 AI provider switch (Gemini compat / Azure OpenAI / OpenAI) + knowledge base (PDF/DOCX/MD parsing, chunking, pgvector + FTS hybrid search with RRF, atomic re-index, durable ingestion jobs, 10 synthetic help-centre docs); M4 Agent Framework agent with 7 tools, server-side verification, approval-gated writes with server-built confirmation cards, idempotency keys, injection-safe prompt, citation binding; M5 customer Help Center + streaming chat (citations, verified chip, order card, confirmation cards, What I did, ticket offer, order-system-down state, cold-start message) with bUnit tests; M6 admin console (overview stats + chart, conversations with transcript/citations/agent trace/tokens/cost, tickets with drawer, documents + live ingestion jobs with retry, settings with admin-only save and locked approvals, staff users, Test as customer); M7 eval harness (40+8 questions with AI.Evaluation quality evaluators, 25 agent scenarios with DB + legacy-state assertions, performance metrics, results.md/json writer); M8 Playwright E2E (chat → verify → return with confirmation → staff sees ticket, real browser), demo mode (cap, nightly reset, read-only staff), render.yaml + Render/Neon guide, Azure Bicep (validated: build + lint), CI (e2e, images + Trivy, Bicep), disabled-by-default deploy workflow, README; M9 independent code review with fixes and regression tests (128 tests + E2E green)
 - **In progress:** live demo on Render + Neon (repo is on GitHub, CI green; waiting for the Neon/Render accounts)
-- **Next:** re-run `make eval` after the Gemini daily quota resets (Flash-Lite free tier: 500 requests/day; one full run is close to that) and commit `eval/results.*` + README numbers – the committed results are from before the S07 prompt fix and the throttle change. Then deploy the demo (Render + Neon) and record GIF/video.
+- **Next:** deploy the demo (Render + Neon, needs the user's accounts) and add the link + demo staff login to the README.
 
 | # | Milestone | Status |
 |---|---|---|
@@ -15,7 +15,7 @@
 | M4 | Agent + tools | ✅ done |
 | M5 | Customer chat UI | ✅ done |
 | M6 | Admin console | ✅ done |
-| M7 | Evaluation | ✅ done – live run 2026-11-27 (Flash-Lite, free tier): groundedness 5.00, 24/25 scenarios, 100% verification/approvals, 0 leaks/duplicates |
+| M7 | Evaluation | ✅ done – live run 2026-11-29 (Flash-Lite, free tier): groundedness 4.90, 25/25 scenarios, 100% verification/approvals, 0 leaks/duplicates |
 | M8 | End-to-end + demo + production profile | ✅ done |
 | M9 | Final check | ✅ done (independent review + live-eval fixes; 138 tests + E2E green; fresh clone verified) |
 
@@ -28,7 +28,7 @@
 - [x] Legacy API stopped → retries, circuit breaker, "can't reach the order system" + ticket offer (resilience unit tests + agent tests + scenario S21).
 - [x] Admin console shows conversations with tool calls, approvals and token usage; ingestion jobs visible and durable across restarts (Postgres jobs table, lease recovery test).
 - [x] Traces (agent steps, tool calls, LLM calls) exported via OTLP to the Aspire Dashboard (`Experimental.Microsoft.Agents.AI*`, `Microsoft.Extensions.AI*`, `Brightline.*` sources).
-- [x] `make eval` reproduces README numbers with 100% verification, 100% approvals, 0 leaks, 0 duplicates (`eval/results.md`, 2026-11-27). 24/25 scenarios: S07 shows the confirmation card without saying "eligible" in text.
+- [x] `make eval` reproduces README numbers with 100% verification, 100% approvals, 0 leaks, 0 duplicates (`eval/results.md`, 2026-11-29, 25/25 scenarios).
 - [x] `Ai:Provider` switch between `gemini-openai-compat` and `azure-openai` needs no code change (configuration test).
 - [x] Production readiness: EF migrations · Data Protection keys in DB · rate limiting · `/health` + `/ready` · security headers/CSP · Key Vault in production (Bicep) · optional Entra ID · Playwright E2E · Dependabot, CodeQL, Trivy · Bicep validated in CI with a disabled deploy workflow · README production section with 1k/10k cost estimate.
 - [~] UI matches `docs/ui/`: built from `docs/ui/STITCH_PROMPT.md` (all 7 screens, same story data) with NeoUI.Blazor; exported Stitch images not available to compare.
@@ -42,7 +42,7 @@
 - [x] `docker compose up` works on a clean machine (verified with a fresh volume).
 - [x] Evaluation numbers in README (from `eval/results.md`).
 - [ ] CI green – needs a GitHub remote (workflows are in place).
-- [x] Demo GIF (`docs/images/demo.gif`) + 76 s video (`docs/media/brightline-demo.mp4`), recorded with the real model by `scripts/record-demo.sh`.
+- [x] Demo GIF (`docs/images/demo.gif`) + 105 s video (`docs/media/brightline-demo.mp4`), recorded with the real model by `scripts/record-demo.sh`.
 - [ ] Live demo deployed – user creates Neon + Render (guide: docs/deploy-render-neon.md).
 - [ ] Upwork case study – eval numbers are ready.
 
@@ -98,4 +98,5 @@ Expected: build succeeds with 0 warnings, `dotnet format --verify-no-changes` cl
 - 2026-11-27 – Claude Code – First live eval: fixed Gemini 3 tool calls (thought signatures echoed back via GeminiThoughtSignaturePolicy, DECISIONS 54) and the retired default chat model (now gemini-3.6-flash); 133 tests green. Full eval blocked by the free-tier daily quota.
 - 2026-11-27 – Claude Code – Full live eval on Flash-Lite: fixed judge options Gemini rejects (seed, frequency_penalty), ticket idempotency keyed on category + verified order (S19 duplicate), seeded BL-10600/BL-10611 in the real legacy seed (S12/S25), AggregateException → "assistant unavailable"; defaults moved to Flash-Lite; README Results filled in; 138 tests green.
 - 2026-11-27 – Claude Code – S07 prompt fix (eligibility checked on its own and stated before the return card) and smooth throttle with queue time excluded from eval TTFT; 141 tests green. Third eval run hit the 500/day Flash-Lite quota at S13 (not published): S01–S13 all passed incl. S07, quality 4.90/4.62/4.80, TTFT p50 2.2 s / p95 3.7 s. Committed results stay from run 2 until a full re-run.
-- 2026-11-28 – Claude Code – Repo published (github.com/hamza533/ai-support-agent), CI green after fixing a test-order dependency and a bad trivy-action pin. Demo GIF + 76 s video recorded with the real model (scripts/record-demo.sh: Chrome screencast frames, model waits compressed and marked on screen); recorded with gemini-3.1-flash-lite because 3.5-flash-lite's daily quota was spent. Fixed long source titles overflowing the chat panel.
+- 2026-11-28 – Claude Code – Repo published (github.com/hamza533/ai-support-agent), CI green after fixing a test-order dependency and a bad trivy-action pin. Demo GIF + 105 s video recorded with the real model (scripts/record-demo.sh: Chrome screencast frames, model waits compressed and marked on screen); recorded with gemini-3.1-flash-lite because 3.5-flash-lite's daily quota was spent. Fixed long source titles overflowing the chat panel.
+- 2026-11-29 – Claude Code – Full eval re-run (after the S07 prompt fix and throttle change): groundedness 4.90 / relevance 4.53 / completeness 4.75, citation validity 100%, "I don't know" 100%, 25/25 scenarios, 100% verification and approvals, 0 leaks/duplicates, TTFT p50 2.4 s / p95 9.6 s. Earlier attempts were discarded: a Docker network outage (run 4) and a run that hung while the machine slept (run 5).
