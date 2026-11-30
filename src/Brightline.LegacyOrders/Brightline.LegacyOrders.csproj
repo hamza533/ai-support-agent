@@ -13,4 +13,8 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
     <PackageReference Include="Npgsql.OpenTelemetry" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Shared start-up helper; the legacy API must not reference app projects (architecture test). -->
+    <Compile Include="..\Brightline.Data\PostgresConnectionString.cs" Link="PostgresConnectionString.cs" />
+  </ItemGroup>
 </Project>
