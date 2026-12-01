@@ -1,9 +1,7 @@
-using Brightline.Data;
 using Brightline.Web.Components;
 using Brightline.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Configuration.NormalizePostgresConnectionStrings(); // accepts postgres:// URIs; never echoes a bad value
 
 // --worker: run only the background job worker (WORKER_MODE=separate deployments).
 var workerOnly = args.Contains("--worker");

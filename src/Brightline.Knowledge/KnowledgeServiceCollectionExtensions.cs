@@ -1,3 +1,4 @@
+using Brightline.Data;
 using Brightline.Data.Jobs;
 using Brightline.Knowledge.Ingestion;
 using Brightline.Knowledge.Search;
@@ -17,8 +18,7 @@ public static class KnowledgeServiceCollectionExtensions
     {
         services.Configure<KnowledgeOptions>(configuration.GetSection(KnowledgeOptions.Section));
 
-        var connectionString = configuration.GetConnectionString("App")
-            ?? throw new InvalidOperationException("ConnectionStrings:App is required.");
+        var connectionString = PostgresConnectionString.Get(configuration, "App");
         services.AddKeyedSingleton<NpgsqlDataSource>("vector", (_, _) =>
         {
             var builder = new NpgsqlDataSourceBuilder(connectionString);
