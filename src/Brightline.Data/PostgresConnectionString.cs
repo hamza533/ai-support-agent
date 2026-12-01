@@ -11,17 +11,14 @@ namespace Brightline.Data;
 /// </summary>
 public static class PostgresConnectionString
 {
-    /// <summary>Rewrites every <c>ConnectionStrings:*</c> value in place (later configuration source wins).</summary>
-    public static void NormalizePostgresConnectionStrings(this IConfigurationManager configuration)
-    {
-        var values = configuration.GetSection("ConnectionStrings").GetChildren()
-            .Where(c => !string.IsNullOrWhiteSpace(c.Value))
-            .ToDictionary(c => c.Path, c => (string?)Normalize(c.Key, c.Value!));
-        if (values.Count > 0)
-        {
-            configuration.AddInMemoryCollection(values);
-        }
-    }
+    /// <summary>
+    /// Reads and normalises <c>ConnectionStrings:{name}</c>. Call it where the string is used, not at start-up: hosts
+    /// such as WebApplicationFactory apply their settings after Program's first lines run.
+    /// </summary>
+    public static string Get(IConfiguration configuration, string name) =>
+        configuration.GetConnectionString(name) is { Length: > 0 } value
+            ? Normalize(name, value)
+            : throw new InvalidOperationException($"ConnectionStrings:{name} is required.");
 
     public static string Normalize(string name, string value)
     {

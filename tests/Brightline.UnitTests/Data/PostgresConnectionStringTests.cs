@@ -63,18 +63,17 @@ public sealed class PostgresConnectionStringTests
     }
 
     [Fact]
-    public void Configuration_values_are_rewritten_in_place()
+    public void Get_reads_the_current_configuration_and_requires_a_value()
     {
-        var configuration = new ConfigurationManager();
-        configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:App"] = $"postgresql://app:{Secret}@db.example.com/brightline_app?sslmode=require",
-        });
+        }).Build();
 
-        configuration.NormalizePostgresConnectionStrings();
+        var builder = new NpgsqlConnectionStringBuilder(PostgresConnectionString.Get(configuration, "App"));
 
-        var builder = new NpgsqlConnectionStringBuilder(configuration.GetConnectionString("App"));
         Assert.Equal("db.example.com", builder.Host);
         Assert.Equal("brightline_app", builder.Database);
+        Assert.Contains("ConnectionStrings:Missing is required", Assert.Throws<InvalidOperationException>(() => PostgresConnectionString.Get(configuration, "Missing")).Message, StringComparison.Ordinal);
     }
 }

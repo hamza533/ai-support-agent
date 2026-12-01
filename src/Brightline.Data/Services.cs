@@ -152,8 +152,7 @@ public static class DataServiceCollectionExtensions
 {
     public static IServiceCollection AddBrightlineData(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("App")
-            ?? throw new InvalidOperationException("ConnectionStrings:App is required.");
+        var connectionString = PostgresConnectionString.Get(configuration, "App");
 
         services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));
         services.AddDbContextFactory<AppDbContext>(o => o.UseNpgsql(connectionString), ServiceLifetime.Scoped);
