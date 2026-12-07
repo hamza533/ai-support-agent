@@ -4,7 +4,7 @@
 
 **Add an AI agent to your existing .NET systems: it answers from your documents and safely acts through your current APIs — for companies that want AI customer support without a rewrite or moving data out of their Azure tenant.**
 
-[Live demo](#live-demo) · [Demo video (105 s)](docs/media/brightline-demo.mp4) · [Architecture](docs/architecture.md) · [Evaluation](eval/results.md) · [Decisions](docs/DECISIONS.md)
+[Demo](#demo-and-hosting) · [Demo video (105 s)](docs/media/brightline-demo.mp4) · [Architecture](docs/architecture.md) · [Evaluation](eval/results.md) · [Decisions](docs/DECISIONS.md)
 
 ## What it does
 
@@ -180,9 +180,11 @@ settings. CSP and security headers, HSTS, HTTPS only. Server-side verification, 
 re-checked on the server, idempotency keys, prompt-injection-safe handling of documents and API data, PII masking.
 Non-root containers, pinned images, Dependabot, CodeQL and Trivy in CI. Migrations run as a deploy job, never at start-up.
 
-## Live demo
+## Demo and hosting
 
-The demo runs on Render (two Docker services) + Neon in demo mode: 40 conversations per day, per-IP rate limits,
+There is no public deployment yet: the demo video below shows the full story with the real model, and [Quick start](#quick-start) runs it locally.
+
+The planned demo runs on Render (two Docker services) + Neon in demo mode: 40 conversations per day, per-IP rate limits,
 nightly reset of order data, and a read-only staff account. Setup guide: [docs/deploy-render-neon.md](docs/deploy-render-neon.md).
 _Link and demo staff credentials are added here after deployment (see docs/PROGRESS.md)._
 
