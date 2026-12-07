@@ -4,7 +4,7 @@
 
 **Add an AI agent to your existing .NET systems: it answers from your documents and safely acts through your current APIs — for companies that want AI customer support without a rewrite or moving data out of their Azure tenant.**
 
-[Demo](#demo-and-hosting) · [Demo video (105 s)](docs/media/brightline-demo.mp4) · [Architecture](docs/architecture.md) · [Evaluation](eval/results.md) · [Decisions](docs/DECISIONS.md)
+[Demo](#demo-and-hosting) · [Demo video (105 s)](docs/media/brightline-demo.mp4) · [Architecture](docs/architecture.md) · [Evaluation](eval/results.md) · [Decisions](docs/DECISIONS.md) · [Case study](docs/case-study.md)
 
 ## What it does
 
