@@ -1,10 +1,10 @@
 # Brightline AI Support Agent (.NET 10)
 
-![Demo: a cited policy answer, order verification, and a confirmation card before the return and the support ticket are created](docs/images/demo.gif)
+![Demo: a cited policy answer, order verification, and a confirmation card before the return and the support ticket are created](showcase/demo.gif)
 
 **Add an AI agent to your existing .NET systems: it answers from your documents and safely acts through your current APIs — for companies that want AI customer support without a rewrite or moving data out of their Azure tenant.**
 
-[Demo](#demo-and-hosting) · [Demo video (105 s)](docs/media/brightline-demo.mp4) · [Architecture](docs/architecture.md) · [Evaluation](eval/results.md) · [Decisions](docs/DECISIONS.md) · [Case study](docs/case-study.md)
+[Demo](#demo-and-hosting) · [Demo video (74 s)](showcase/brightline-demo.mp4) · [Showcase](showcase/) · [Architecture](docs/architecture.md) · [Evaluation](eval/results.md) · [Decisions](docs/DECISIONS.md) · [Case study](docs/case-study.md)
 
 ## What it does
 
@@ -30,11 +30,12 @@ defect reported", confirms, and gets return **RR-2291** and ticket **TK-5310**.
 
 | | |
 |---|---|
-| ![Policy answer with numbered citations](docs/images/02a-policy-answer.png) | ![Verified order](docs/images/02b-verified.png) |
-| ![Return and ticket created](docs/images/02d-done.png) | ![Admin overview](docs/images/03-admin-overview.png) |
-| ![Conversation with agent trace](docs/images/04-conversation-detail.png) | ![Documents and ingestion jobs](docs/images/06-documents.png) |
+| ![Cited policy answer](showcase/screenshots/02-cited-policy-answer.png) | ![Verified order and eligibility](showcase/screenshots/03-verified-and-eligible.png) |
+| ![Confirmation card before the return](showcase/screenshots/04-confirmation-card.png) | ![Return and support ticket created](showcase/screenshots/06-ticket-created.png) |
+| ![Agent trace with tool calls and approvals](showcase/screenshots/09-agent-trace-approvals.png) | ![Admin overview](showcase/screenshots/10-admin-overview.png) |
 
-Screenshots are produced by the end-to-end test (`make screenshots`) with a scripted model, so they are reproducible.
+All screenshots, the demo video and the GIF are in [`showcase/`](showcase/), recorded in one run with the real model
+(`scripts/record-demo.sh`).
 
 ## Results
 
@@ -188,11 +189,11 @@ The planned demo runs on Render (two Docker services) + Neon in demo mode: 40 co
 nightly reset of order data, and a read-only staff account. Setup guide: [docs/deploy-render-neon.md](docs/deploy-render-neon.md).
 _Link and demo staff credentials are added here after deployment (see docs/PROGRESS.md)._
 
-**Demo video:** [docs/media/brightline-demo.mp4](docs/media/brightline-demo.mp4) (105 s) – the whole story with the real model:
+**Demo video:** [showcase/brightline-demo.mp4](showcase/brightline-demo.mp4) (74 s) – the whole story with the real model:
 cited policy answer → order verification → eligibility → confirmation card → return and ticket created → staff console
-with the agent trace. Waits for the model are sped up (marked on screen). Re-record against any running instance with
-`./scripts/dev.sh scripts/record-demo.sh` (needs `RECORDING_STAFF_EMAIL` / `RECORDING_STAFF_PASSWORD` in `.env`); the GIF
-above is cut from the same recording.
+with the agent trace, overview and documents. Waits for the model are sped up (marked on screen). Re-record against any running instance with
+`./scripts/dev.sh scripts/record-demo.sh` (needs `RECORDING_STAFF_EMAIL` / `RECORDING_STAFF_PASSWORD` in `.env`); it writes the
+video, the GIF and the screenshots in [`showcase/`](showcase/).
 
 ## Limitations & next steps
 

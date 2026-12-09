@@ -9,6 +9,7 @@ const { chromium } = pw.default ?? pw;
 
 const appUrl = (process.env.APP_URL ?? 'http://host.docker.internal:5080').replace(/\/$/, '');
 const outDir = process.env.OUT_DIR ?? 'artifacts/video';
+const shotsDir = process.env.SHOTS_DIR ?? 'showcase/screenshots';
 const staffEmail = process.env.RECORDING_STAFF_EMAIL;
 const staffPassword = process.env.RECORDING_STAFF_PASSWORD;
 if (!staffEmail || !staffPassword) throw new Error('Set RECORDING_STAFF_EMAIL / RECORDING_STAFF_PASSWORD (.env) for the staff part.');
@@ -17,6 +18,8 @@ const W = 1440, H = 900;
 const framesDir = path.join(outDir, 'frames');
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(framesDir, { recursive: true });
+fs.rmSync(shotsDir, { recursive: true, force: true });
+fs.mkdirSync(shotsDir, { recursive: true });
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
@@ -27,6 +30,7 @@ page.setDefaultTimeout(90_000);
 const frames = [];
 const markers = {};
 const waits = []; // [start, end] epoch seconds of model waits: compressed in the edit, flagged on screen
+const skips = []; // [start, end] epoch seconds while a screenshot is taken (overlays hidden): cut from the video
 const cdp = await context.newCDPSession(page);
 cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
   const file = path.join(framesDir, `f${String(frames.length).padStart(6, '0')}.jpg`);
@@ -139,6 +143,19 @@ async function waiting(work) {
   }
 }
 
+// Full-resolution PNG of the viewport without captions, pointer or badges (for showcase/screenshots).
+async function shot(name) {
+  const start = Date.now() / 1000;
+  await page.evaluate(() => {
+    for (const id of ['__cap', '__cursor', '__wait']) { const el = document.getElementById(id); if (el) el.style.visibility = 'hidden'; }
+    if (document.activeElement instanceof HTMLHeadingElement) document.activeElement.blur(); // Blazor focuses the h1 after navigation
+  });
+  await page.screenshot({ path: path.join(shotsDir, `${name}.png`) });
+  await page.evaluate(() => { for (const id of ['__cap', '__cursor', '__wait']) { const el = document.getElementById(id); if (el) el.style.visibility = 'visible'; } });
+  skips.push([start, Date.now() / 1000 + 0.05]);
+  console.log(`[shot] ${name}`);
+}
+
 // ---- chat helpers --------------------------------------------------------------------------------
 const counts = () => page.evaluate(() => ({
   messages: document.querySelectorAll('[data-testid=assistant-message]').length,
@@ -172,10 +189,11 @@ async function say(text) {
   await waiting(() => waitTurn(before));
 }
 
-async function confirmPendingCard() {
+async function confirmPendingCard(cardShot) {
   const confirm = page.getByTestId('approval-confirm').last();
   if (!(await confirm.isVisible()) || await confirm.isDisabled()) return false;
   const before = await counts();
+  if (cardShot) await shot(cardShot);
   await pause(1800); // give viewers time to read the card
   await click(confirm);
   await waiting(async () => {
@@ -203,7 +221,9 @@ await fullCard([
 ], 4500);
 
 await caption('1', 'Help centre with an AI assistant');
-await pause(1500);
+await pause(700);
+await shot('01-help-center');
+await pause(800);
 for (let i = 0; i < 5 && !(await page.getByTestId('chat-input').isVisible()); i++) {
   await click(page.getByTestId('open-chat'));
   await pause(800);
@@ -212,25 +232,29 @@ mark('chat');
 
 await caption('2', 'Answers only from the help-centre documents, with citations');
 await say('How long do I have to return headphones?');
+await shot('02-cited-policy-answer');
 await pause(2500);
 
 await caption('3', 'Verifies the customer through the existing Orders API');
 await say('The left ear on my Aurora headphones keeps cutting out. Order BL-10482, email maya.t@example.com');
 await page.getByTestId('verified-chip').waitFor();
+await shot('03-verified-and-eligible');
 await pause(2500);
 
 await caption('4', 'Checks eligibility, then asks before changing anything');
 if (!(await page.getByTestId('approval-confirm').last().isVisible().catch(() => false))) {
   await say('Yes, please start the return.');
 }
-if (!(await confirmPendingCard())) throw new Error('No return confirmation card appeared.');
+if (!(await confirmPendingCard('04-confirmation-card'))) throw new Error('No return confirmation card appeared.');
 await caption('5', 'Return created in the legacy system – idempotent, re-checked on the server');
+await shot('05-return-created');
 await pause(2500);
 
 if ((await lastAssistantText()).includes('ticket')) {
   await caption('6', 'Opens a support ticket for the defect – again only after Confirm');
   await say('Yes, please open a ticket for the defect too.');
   await confirmPendingCard();
+  await shot('06-ticket-created');
   await pause(2000);
 }
 mark('chat-end');
@@ -245,6 +269,7 @@ await page.getByLabel('Password').fill(staffPassword);
 await click(page.getByRole('button', { name: 'Sign in' }));
 await page.getByTestId('ticket-table').waitFor();
 await caption('7', 'Staff console: tickets the agent created, with priority and order');
+await shot('07-staff-tickets');
 await pause(3000);
 
 const view = page.getByTestId('ticket-table').getByRole('link', { name: 'View' }).first();
@@ -253,9 +278,26 @@ await cursorTo(view);
 await page.goto(`${appUrl}${href}`);
 await page.locator('.tid-agent-trace').waitFor();
 await caption('8', 'Full transcript and agent trace: tools, approvals, tokens');
-await pause(2000);
+await pause(800);
+await shot('08-conversation-transcript');
+await pause(1200);
 for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 260); await pause(500); }
+await shot('09-agent-trace-approvals');
 await pause(2000);
+
+await caption('9', 'Overview: conversations, resolution, approvals and cost');
+await page.goto(`${appUrl}/admin`);
+await page.getByTestId('stats').waitFor();
+await pause(800);
+await shot('10-admin-overview');
+await pause(2200);
+
+await caption('10', 'Help-centre documents: upload, durable indexing jobs, re-index');
+await page.goto(`${appUrl}/admin/documents`);
+await page.getByTestId('document-table').waitFor();
+await pause(800);
+await shot('11-documents');
+await pause(2200);
 mark('staff-end');
 
 await fullCard([
@@ -270,18 +312,31 @@ mark('end');
 
 await cdp.send('Page.stopScreencast');
 await browser.close();
-fs.writeFileSync(path.join(outDir, 'frames.json'), JSON.stringify({ frames, markers, waits }, null, 1));
+fs.writeFileSync(path.join(outDir, 'frames.json'), JSON.stringify({ frames, markers, waits, skips }, null, 1));
 
-// Video time: model waits longer than MAX_WAIT play back compressed to MAX_WAIT (the on-screen badge says so).
+// Video time. Screenshot moments (overlays hidden) are cut; model waits longer than MAX_WAIT play back compressed to
+// MAX_WAIT (the on-screen badge says so). A frame stays on screen until the next one arrives, so its playback time is
+// the part of [frame, next frame) outside cuts plus the compressed part inside waits – judged over the whole span, not
+// just where the frame starts.
 const MAX_WAIT = 1.6;
-const speed = t => { for (const [a, b] of waits) if (t >= a && t < b && b - a > MAX_WAIT) return MAX_WAIT / (b - a); return 1; };
-const videoTime = t => { let v = 0, prev = frames[0].t; for (const f of frames) { if (f.t > t) break; v += (f.t - prev) * speed(prev); prev = f.t; } return v + (t - prev) * speed(prev); };
+const spans = [
+  ...skips.map(([a, b]) => ({ a, b, f: 0 })),
+  ...waits.filter(([a, b]) => b - a > MAX_WAIT).map(([a, b]) => ({ a, b, f: MAX_WAIT / (b - a) })),
+];
+const factorAt = t => spans.find(s => t >= s.a && t < s.b)?.f ?? 1; // cuts are listed first, so they win over waits
+const playback = (from, to) => {
+  const points = [from, to, ...spans.flatMap(s => [s.a, s.b]).filter(x => x > from && x < to)].sort((x, y) => x - y);
+  let d = 0;
+  for (let i = 0; i < points.length - 1; i++) d += (points[i + 1] - points[i]) * factorAt((points[i] + points[i + 1]) / 2);
+  return d;
+};
+const videoTime = t => playback(frames[0].t, t);
 
 // ffmpeg concat list: each frame is shown until the next one arrived (the screencast only sends changes).
 const lines = [];
 frames.forEach((f, i) => {
   const next = frames[i + 1]?.t ?? f.t + 2;
-  lines.push(`file 'frames/${f.file}'`, `duration ${Math.max(0.001, (next - f.t) * speed(f.t)).toFixed(4)}`);
+  lines.push(`file 'frames/${f.file}'`, `duration ${Math.max(0.001, playback(f.t, next)).toFixed(4)}`);
 });
 lines.push(`file 'frames/${frames.at(-1).file}'`);
 fs.writeFileSync(path.join(outDir, 'concat.txt'), lines.join('\n') + '\n');
