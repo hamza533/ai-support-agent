@@ -47,7 +47,7 @@ e2e: ## Playwright end-to-end test: chat -> verify -> return with confirmation -
 	$(E2E_BIN)/.playwright/node/linux-x64/node $(E2E_BIN)/.playwright/package/cli.js install --with-deps chromium
 	$(DOTNET) test --project tests/Brightline.E2ETests -c $(CONFIG) --no-build
 
-screenshots: ## Re-generate docs/images/*.png from the end-to-end story
+screenshots: ## Save the end-to-end story as artifacts/e2e-screenshots/*.png (showcase/ comes from scripts/record-demo.sh)
 	E2E_SCREENSHOTS=1 $(MAKE) e2e
 
 migrate: ## Apply EF migrations for both databases
