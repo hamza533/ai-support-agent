@@ -4,7 +4,7 @@
 
 **Add an AI agent to your existing .NET systems: it answers from your documents and safely acts through your current APIs — for companies that want AI customer support without a rewrite or moving data out of their Azure tenant.**
 
-[Demo](#demo-and-hosting) · [Demo video (74 s)](showcase/brightline-demo.mp4) · [Showcase](showcase/) · [Architecture](docs/architecture.md) · [Evaluation](eval/results.md) · [Decisions](docs/DECISIONS.md) · [Case study](docs/case-study.md)
+[Demo](#demo-and-hosting) · [Demo video (98 s, narrated)](showcase/brightline-demo.mp4) · [Showcase](showcase/) · [Architecture](docs/architecture.md) · [Evaluation](eval/results.md) · [Decisions](docs/DECISIONS.md) · [Case study](docs/case-study.md)
 
 ## What it does
 
@@ -189,7 +189,7 @@ The planned demo runs on Render (two Docker services) + Neon in demo mode: 40 co
 nightly reset of order data, and a read-only staff account. Setup guide: [docs/deploy-render-neon.md](docs/deploy-render-neon.md).
 _Link and demo staff credentials are added here after deployment (see docs/PROGRESS.md)._
 
-**Demo video:** [showcase/brightline-demo.mp4](showcase/brightline-demo.mp4) (74 s) – the whole story with the real model:
+**Demo video:** [showcase/brightline-demo.mp4](showcase/brightline-demo.mp4) (98 s, narrated with Gemini text-to-speech) – the whole story with the real model:
 cited policy answer → order verification → eligibility → confirmation card → return and ticket created → staff console
 with the agent trace, overview and documents. Waits for the model are sped up (marked on screen). Re-record against any running instance with
 `./scripts/dev.sh scripts/record-demo.sh` (needs `RECORDING_STAFF_EMAIL` / `RECORDING_STAFF_PASSWORD` in `.env`); it writes the

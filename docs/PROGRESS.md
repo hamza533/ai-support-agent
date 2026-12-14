@@ -42,7 +42,7 @@
 - [x] `docker compose up` works on a clean machine (verified with a fresh volume).
 - [x] Evaluation numbers in README (from `eval/results.md`).
 - [ ] CI green – needs a GitHub remote (workflows are in place).
-- [x] Showcase folder `showcase/`: 74 s demo video, README GIF and 11 full-resolution screenshots, recorded in one run with the real model by `scripts/record-demo.sh`.
+- [x] Showcase folder `showcase/`: 98 s narrated demo video (Gemini TTS voiceover), README GIF and 11 full-resolution screenshots, recorded in one run with the real model by `scripts/record-demo.sh`.
 - [ ] Live demo deployed – user creates Neon + Render (guide: docs/deploy-render-neon.md).
 - [ ] Upwork case study – eval numbers are ready.
 
@@ -101,3 +101,4 @@ Expected: build succeeds with 0 warnings, `dotnet format --verify-no-changes` cl
 - 2026-11-28 – Claude Code – Repo published (github.com/hamza533/ai-support-agent), CI green after fixing a test-order dependency and a bad trivy-action pin. Demo GIF + 105 s video recorded with the real model (scripts/record-demo.sh: Chrome screencast frames, model waits compressed and marked on screen); recorded with gemini-3.1-flash-lite because 3.5-flash-lite's daily quota was spent. Fixed long source titles overflowing the chat panel.
 - 2026-11-29 – Claude Code – Full eval re-run (after the S07 prompt fix and throttle change): groundedness 4.90 / relevance 4.53 / completeness 4.75, citation validity 100%, "I don't know" 100%, 25/25 scenarios, 100% verification and approvals, 0 leaks/duplicates, TTFT p50 2.4 s / p95 9.6 s. Earlier attempts were discarded: a Docker network outage (run 4) and a run that hung while the machine slept (run 5).
 - 2026-12-10 – Claude Code – Showcase folder: `showcase/` holds the final video (74 s), GIF and 11 screenshots from one real-model run (recorder now also saves screenshots and visits overview + documents); old `docs/images` / `docs/media` removed, E2E screenshots go to `artifacts/`. Fixed the edit cutting pauses after screenshots (playback time now judged over each frame's whole span).
+- 2026-12-15 – Claude Code – Demo video narrated with Gemini TTS (gemini-3.1-flash-tts-preview, voice Sulafat, same as the other showcase projects): scripts/voiceover.mjs makes one take split per line; the recorder holds each step until its line ends and record-demo.sh mixes the voice in (98 s, -17 LUFS). Ticket step no longer depends on the model offering one; end card held for the full outro.
