@@ -193,7 +193,7 @@ public sealed class DemoStoryTests : IAsyncLifetime
         throw new TimeoutException("The chat panel did not open. Console: " + string.Join(" | ", _console));
     }
 
-    /// <summary>With E2E_SCREENSHOTS=1, saves docs/images/{name}.png (used by the README).</summary>
+    /// <summary>With E2E_SCREENSHOTS=1, saves artifacts/e2e-screenshots/{name}.png (scripted model; the showcase/ images come from scripts/record-demo.sh).</summary>
     private static async Task ShotAsync(IPage page, string name)
     {
         if (Environment.GetEnvironmentVariable("E2E_SCREENSHOTS") != "1")
@@ -207,7 +207,7 @@ public sealed class DemoStoryTests : IAsyncLifetime
             dir = dir.Parent;
         }
 
-        var images = Path.Combine(dir!.FullName, "docs", "images");
+        var images = Path.Combine(dir!.FullName, "artifacts", "e2e-screenshots");
         Directory.CreateDirectory(images);
         await page.WaitForTimeoutAsync(300); // let streaming text and toasts settle
         await page.ScreenshotAsync(new() { Path = Path.Combine(images, name + ".png") });

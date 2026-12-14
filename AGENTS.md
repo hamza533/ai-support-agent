@@ -52,4 +52,5 @@ shadcn's MCP targets React, so it isn't used here (UI is NeoUI.Blazor).
 - **Migrations** run on startup only in docker compose and the free Render demo (`Database__MigrateOnStartup=true`); production runs them as a deploy job (`brightline-migrate` in deploy/azure).
 - **NeoUI components don't accept arbitrary HTML attributes** (`style`, `data-testid` on `CardContent`, `Alert`…): put them on a wrapping element or use `Class`. Unknown attributes crash the circuit at render time.
 - **No inline scripts** (CSP `script-src 'self'`): put JS in `wwwroot/js/app.js`; `<ImportMap />` is intentionally not used.
+- **.NET SDK is pinned exactly** (`global.json`, DECISIONS 57): bump the SDK together with the Dockerfile images and refreshed lock files (`dotnet restore --force-evaluate`), or locked restore fails in CI.
 - **Tests that host the app outside Development** need `UseStaticWebAssets()` for `_content/` package assets (see E2E tests).

@@ -1,0 +1,19 @@
+{
+  "voice": "Sulafat",
+  "model": "gemini-3.1-flash-tts-preview",
+  "style": "Read this as the narrator of a polished product film. Warm, friendly and confident, like a trusted colleague; natural pace, not slow; gentle smile in the voice; no dramatic pauses.",
+  "lines": [
+    { "id": "intro", "text": "This is Brightline: an AI support agent for the .NET systems you already have. It answers from your documents, and acts through your existing APIs." },
+    { "id": "s01", "text": "Here's the customer's help centre, with the assistant built in." },
+    { "id": "s02", "text": "Ask a policy question, and the answer comes only from your help-centre articles, with numbered sources you can check." },
+    { "id": "s03", "text": "To look up an order, the customer gives the order number and email, and the agent verifies them through the existing Orders API." },
+    { "id": "s04", "text": "It checks the return is eligible. Then, before anything changes, it shows a confirmation card. Nothing happens until the customer confirms." },
+    { "id": "s05", "text": "The return is created in the legacy system. The server re-checks the rules, and a retry can never create a duplicate." },
+    { "id": "s06", "text": "It offers a support ticket for the defect, again only after Confirm." },
+    { "id": "s07", "text": "On the staff side, every ticket the agent created is here, with its priority and order." },
+    { "id": "s08", "text": "Each conversation keeps the full transcript and the agent's trace: every tool call, its result, and who approved it." },
+    { "id": "s09", "text": "The overview shows how the agent is doing today." },
+    { "id": "s10", "text": "And your help-centre documents are indexed by durable background jobs." },
+    { "id": "outro", "text": "Every change is measured: grounded, cited answers, verification and approvals enforced every time, and zero data leaks. Brightline, built on .NET 10." }
+  ]
+}
