@@ -5,13 +5,15 @@ real model (`gemini-3.5-flash-lite`) and synthetic data only.
 
 ## Demo video
 
-**[brightline-demo.mp4](brightline-demo.mp4)** · 98 s · 1440×900 · with narration
+**[brightline-demo.mp4](brightline-demo.mp4)** · 98 s · 1440×900 · narration + music
 
 A customer asks about returns, verifies an order and returns faulty headphones; the agent cites the help-centre
 articles, checks eligibility and asks before changing anything. Then the staff console: tickets, the full transcript
 with the agent trace, the overview and the documents. Waits for the model are sped up and marked on screen.
 The voiceover is Gemini text-to-speech (`gemini-3.1-flash-tts-preview`, voice Sulafat) reading
 [`voiceover/script.json`](voiceover/script.json); each step on screen is held until its line has finished.
+Music: "Digital Clouds" by Alejandro Magaña (Mixkit Stock Music Free License, see [`audio/ATTRIBUTION.md`](audio/ATTRIBUTION.md)),
+ducked under the voice (narration about −16 LUFS, music about −30 LUFS in the pauses).
 
 ![Chat part of the demo](demo.gif)
 
@@ -31,5 +33,5 @@ The voiceover is Gemini text-to-speech (`gemini-3.1-flash-tts-preview`, voice Su
 `node scripts/voiceover.mjs` generates the narration (one Gemini TTS take, split per line, into `artifacts/voiceover`).
 Then `scripts/record-demo.sh` (run in the dev toolbox: `./scripts/dev.sh scripts/record-demo.sh`) drives Chromium through
 the story against a running instance (`make dev`, or `APP_URL` for a deployed one), captures full-resolution frames and
-screenshots, paces each step to its narration line, mixes the voice in, and writes everything in this folder. Re-run it after UI or prompt changes; the end card reads the latest
+screenshots, paces each step to its narration line, mixes the voice and music in (`MIX_ONLY=1` remixes without recording again), and writes everything in this folder. Re-run it after UI or prompt changes; the end card reads the latest
 `eval/results.json`.
