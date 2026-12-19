@@ -54,3 +54,7 @@ shadcn's MCP targets React, so it isn't used here (UI is NeoUI.Blazor).
 - **No inline scripts** (CSP `script-src 'self'`): put JS in `wwwroot/js/app.js`; `<ImportMap />` is intentionally not used.
 - **.NET SDK is pinned exactly** (`global.json`, DECISIONS 57): bump the SDK together with the Dockerfile images and refreshed lock files (`dotnet restore --force-evaluate`), or locked restore fails in CI.
 - **Tests that host the app outside Development** need `UseStaticWebAssets()` for `_content/` package assets (see E2E tests).
+
+## Public-facing docs
+
+README.md and docs/case-study.md are read by recruiters and clients. Keep them to what the project does and what it has proven. Open items, known limits, pending evaluations and next steps go in docs/PROGRESS.md (section "Open items and known limits"), not in the README or the case study.

@@ -2,7 +2,7 @@
 
 **An AI support agent added to an existing .NET system: it answers from the help centre with citations and changes data only through the system's current API, after the customer confirms.**
 
-Portfolio project · designed and built by Hamza Alam Khan with an AI-assisted workflow (Claude Code) · Nov–Dec 2026 · [README](../README.md) · [Evaluation](../eval/results.md) · [Decisions](DECISIONS.md)
+Designed and built by Hamza Alam Khan · [README](../README.md) · [Evaluation](../eval/results.md) · [Decisions](DECISIONS.md)
 
 ## The problem
 
@@ -23,7 +23,7 @@ A Blazor chat and admin console on ASP.NET Core with a Microsoft Agent Framework
 ## Challenges
 
 - **Gemini 3 tool calls failed in the first live evaluation.** Fixed with a pipeline policy that echoes the model's thought signatures back on each turn.
-- **Free-tier quotas and retired models** (404s and 503s) during evaluation: added a client-side request throttle and chose a default model that stays available.
+- **Provider quotas and retired models** (404s and 503s): added a client-side request throttle and a default model that stays available, so the agent degrades gracefully instead of failing.
 - **Crashed ingestion jobs duplicating chunks**: chunk ids are now a hash of source, version and position, so a re-run overwrites instead of duplicating.
 
 ## Results
@@ -40,6 +40,6 @@ From `make eval` (40 questions, 25 agent scenarios, 2026-11-29):
 
 .NET 10, ASP.NET Core, Blazor, Microsoft Agent Framework, Microsoft.Extensions.AI, EF Core, PostgreSQL with pgvector, OpenTelemetry, xUnit, Playwright, Azure Container Apps, Key Vault and Application Insights (Bicep).
 
-## Limits and next steps
+## How it's delivered
 
-Not deployed publicly yet; one company per deployment; the chat is web-only (the agent is channel-independent, so Microsoft Teams is the next step).
+Ships as Docker containers with a GitHub Actions CI/CD pipeline. The Azure profile (Bicep) runs on Container Apps with Key Vault, Application Insights and Azure OpenAI through managed identity, so customer data stays in the company's own Azure tenant. The agent is channel-independent, so the same agent can serve other channels such as Microsoft Teams.

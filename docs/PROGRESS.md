@@ -103,3 +103,27 @@ Expected: build succeeds with 0 warnings, `dotnet format --verify-no-changes` cl
 - 2026-12-10 – Claude Code – Showcase folder: `showcase/` holds the final video (74 s), GIF and 11 screenshots from one real-model run (recorder now also saves screenshots and visits overview + documents); old `docs/images` / `docs/media` removed, E2E screenshots go to `artifacts/`. Fixed the edit cutting pauses after screenshots (playback time now judged over each frame's whole span).
 - 2026-12-15 – Claude Code – Demo video narrated with Gemini TTS (gemini-3.1-flash-tts-preview, voice Sulafat, same as the other showcase projects): scripts/voiceover.mjs makes one take split per line; the recorder holds each step until its line ends and record-demo.sh mixes the voice in (98 s, -17 LUFS). Ticket step no longer depends on the model offering one; end card held for the full outro.
 - 2026-12-14 – Claude Code – Background music under the narration: "Digital Clouds" (Alejandro Magaña, Mixkit Stock Music Free License, same licence as the other showcase projects; source in showcase/audio/ATTRIBUTION.md), ducked with a sidechain compressor. Fixed measured gains (voice -16 LUFS, music -30 LUFS in pauses) replace the dynamic loudnorm; MIX_ONLY=1 remixes the last recording.
+
+## Open items and known limits
+
+Moved out of the public README and case study on 2026-12-19, so those stay focused on what the project does and has proven. Keep this list current; it is for development, not for readers of the README.
+
+### From README: Limitations & next steps
+
+- Microsoft Teams and other channels (the agent and tools are channel-independent; next step).
+- Uploads are stored in Postgres for the demo (10 MB limit); the production profile provisions Blob Storage for them.
+- A Blazor circuit that is lost (e.g. a server restart) starts a new chat; the transcript is kept for staff.
+- Single company per deployment (not multi-tenant). Refunds stay in the legacy system's own process.
+- UI follows the Stitch design brief (`docs/ui/STITCH_PROMPT.md`); exported Stitch screens can be added to `docs/ui/`.
+
+### From README: Demo and hosting
+
+There is no public deployment yet: the demo video below shows the full story with the real model, and [Quick start](#quick-start) runs it locally.
+
+The planned demo runs on Render (two Docker services) + Neon in demo mode: 40 conversations per day, per-IP rate limits,
+nightly reset of order data, and a read-only staff account. Setup guide: [docs/deploy-render-neon.md](docs/deploy-render-neon.md).
+_Link and demo staff credentials are added here after deployment (see docs/PROGRESS.md)._
+
+### From docs/case-study.md: Limits and next steps
+
+Not deployed publicly yet; one company per deployment; the chat is web-only (the agent is channel-independent, so Microsoft Teams is the next step).

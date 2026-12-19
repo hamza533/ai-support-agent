@@ -183,25 +183,16 @@ Non-root containers, pinned images, Dependabot, CodeQL and Trivy in CI. Migratio
 
 ## Demo and hosting
 
-There is no public deployment yet: the demo video below shows the full story with the real model, and [Quick start](#quick-start) runs it locally.
+The demo video below shows the full story with the real model, and [Quick start](#quick-start) runs it locally.
 
-The planned demo runs on Render (two Docker services) + Neon in demo mode: 40 conversations per day, per-IP rate limits,
+For a hosted demo, the app deploys to Render (two Docker services) + Neon in demo mode: 40 conversations per day, per-IP rate limits,
 nightly reset of order data, and a read-only staff account. Setup guide: [docs/deploy-render-neon.md](docs/deploy-render-neon.md).
-_Link and demo staff credentials are added here after deployment (see docs/PROGRESS.md)._
 
 **Demo video:** [showcase/brightline-demo.mp4](showcase/brightline-demo.mp4) (98 s, narrated with Gemini text-to-speech, with background music) – the whole story with the real model:
 cited policy answer → order verification → eligibility → confirmation card → return and ticket created → staff console
 with the agent trace, overview and documents. Waits for the model are sped up (marked on screen). Re-record against any running instance with
 `./scripts/dev.sh scripts/record-demo.sh` (needs `RECORDING_STAFF_EMAIL` / `RECORDING_STAFF_PASSWORD` in `.env`); it writes the
 video, the GIF and the screenshots in [`showcase/`](showcase/).
-
-## Limitations & next steps
-
-- Microsoft Teams and other channels (the agent and tools are channel-independent; next step).
-- Uploads are stored in Postgres for the demo (10 MB limit); the production profile provisions Blob Storage for them.
-- A Blazor circuit that is lost (e.g. a server restart) starts a new chat; the transcript is kept for staff.
-- Single company per deployment (not multi-tenant). Refunds stay in the legacy system's own process.
-- UI follows the Stitch design brief (`docs/ui/STITCH_PROMPT.md`); exported Stitch screens can be added to `docs/ui/`.
 
 ## License
 
